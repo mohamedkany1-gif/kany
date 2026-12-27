@@ -1,0 +1,22 @@
+name: Build from ZIP
+on:
+  workflow_dispatch:
+  push:
+    paths: ['makhzan-native-*.zip']
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - run: |
+          unzip -o "$(ls makhzan-native-*.zip | sort -V | tail -1)" -d z
+          pip install fonttools brotli
+          mkdir -p z/native/app/src/main/res/font
+          python3 -c "from fontTools.ttLib import TTFont; f=TTFont('z/native/cairo.woff2'); f.flavor=None; f.save('z/native/app/src/main/res/font/cairo.ttf')"
+          gradle -p z/native assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: { name: makhzan-native-apk, path: z/native/app/build/outputs/apk/debug/*.apk }
