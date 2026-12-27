@@ -1,2 +1,0 @@
-# kany
-warhorse work
